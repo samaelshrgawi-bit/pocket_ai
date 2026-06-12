@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinAI 50 - Pocket AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --needs-color: #FF4B4B;
+            --wants-color: #00A0FF;
+            --savings-color: #00C851;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-color: #333;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 500px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 1.4rem;
+            margin-bottom: 5px;
+            color: #222;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            box-sizing: border-box;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--wants-color);
+        }
+
+        .dashboard {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+        .box {
+            padding: 15px;
+            border-radius: 12px;
+            color: white;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .box-needs { background-color: var(--needs-color); }
+        .box-wants { background-color: var(--wants-color); }
+        .box-savings { background-color: var(--savings-color); }
+
+        .box h3 { margin: 0; font-size: 1rem; font-weight: 500; }
+        .box .amount { font-size: 1.5rem; font-weight: 700; margin: 5px 0; }
+        .box small { opacity: 0.9; font-size: 0.8rem; }
+
+        .alert {
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            display: none;
+            text-align: center;
+        }
+        .alert-warning { background-color: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+        .alert-danger { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-bottom: 10px;
+        }
+
+        .btn-add { background-color: #222; color: white; }
+        .btn-add:hover { background-color: #444; }
+        .btn-end-month { background-color: #e2e8f0; color: #4a5568; }
+        .btn-end-month:hover { background-color: #cbd5e1; }
+
+        .history {
+            margin-top: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .history h4 { margin-bottom: 10px; font-size: 1rem; }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            border-right: 4px solid #ddd;
+        }
+
+        /* تذييل الصفحة المخصص لكم */
+        .footer-signature {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--savings-color);
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <h1>💰 مساعد تنظيم المصروفات الذكي</h1>
+    <p class="subtitle">قاعدة 50 - 30 - 20 الذكية للمحترفين</p>
+
+    <div class="input-group">
+        <label>اختر العملة الحالية (Currency):</label>
+        <select id="currency-select" onchange="updateBudget()">
+            <option value="EGP">جنيه مصري (EGP)</option>
+            <option value="AED">درهم إماراتي (AED)</option>
+            <option value="SDG">جنيه سوداني (SDG)</option>
+        </select>
+    </div>
+
+    <div id="alert-zone" class="alert"></div>
+
+    <div class="input-group">
+        <label>الدخل الشهري الحالي:</label>
+        <input type="number" id="income-input" value="10000" onchange="updateBudget()">
+    </div>
+
+    <div class="dashboard">
+        <div class="box box-needs">
+            <h3>الاحتياجات (50%)</h3>
+            <div class="amount" id="needs-val">5000</div>
+            <small id="needs-details"></small>
+        </div>
+        <div class="box box-wants">
+            <h3>الرغبات (30%)</h3>
+            <div class="amount" id="wants-val">3000</div>
+            <small id="wants-details"></small>
+        </div>
+        <div class="box box-savings">
+            <h3>الادخار (20%)</h3>
+            <div class="amount" id="savings-val">2000</div>
+            <small id="savings-details"></small>
+        </div>
+    </div>
+
+    <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+
+    <div class="input-group">
+        <label>ماذا اشتريت؟ (ذكاء اصطناعي للتعرف التلقائي):</label>
+        <input type="text" id="item-input" placeholder="مثال: بقالة، فاتورة نت، كافيه، سهم">
+    </div>
+    <div class="input-group">
+        <label>المبلغ أو السعر:</label>
+        <input type="number" id="price-input" placeholder="0.00">
+    </div>
+
+    <button class="btn-add" onclick="addExpense()">إضافة وتصنيف ذكي ⚡</button>
+    <button class="btn-end-month" onclick="endMonth()">🏁 إنهاء الشهر وترحيل المتبقي للخزنة</button>
+
+    <div class="history">
+        <h4>📋 سجل مشتريات الشهر:</h4>
+        <div id="history-list"></div>
+    </div>
+
+    <div class="footer-signature">
+        Prepared by: S.B.V
+    </div>
+</div>
+
+<script>
+    const needsKeywords = ['اكل', 'بقالة', 'فواتير', 'كهرباء', 'ماء', 'نت', 'انترنت', 'ايجار', 'بيت', 'بنزين', 'مواصلات', 'دواء', 'مستشفى', 'صيدلية', 'سوبرماركت'];
+    const wantsKeywords = ['سينما', 'قهوة', 'كافيه', 'سفر', 'رحلة', 'ملابس', 'ساعة', 'جوال', 'العاب', 'بلايستيشن', 'مطعم', 'هدية', 'ترفيه', 'قهوه'];
+    const savingsKeywords = ['ذهب', 'اسهم', 'استثمار', 'توفير', 'جمعية', 'خزنة', 'وديعة', 'ادخار'];
+
+    let expenses = [];
+    let savedVault = 0;
+
+    function classifyItem(itemName) {
+        const text = itemName.toLowerCase();
+        for (let word of needsKeywords) if (text.includes(word)) return 'needs';
+        for (let word of wantsKeywords) if (text.includes(word)) return 'wants';
+        for (let word of savingsKeywords) if (text.includes(word)) return 'savings';
+        return 'needs';
+    }
+
+    function updateBudget() {
+        const income = parseFloat(document.getElementById('income-input').value) || 0;
+        const currency = document.getElementById('currency-select').value;
+        
+        let totalNeeds = income * 0.50;
+        let totalWants = income * 0.30;
+        let totalSavings = income * 0.20;
+
+        let spentNeeds = 0, spentWants = 0, spentSavings = 0;
+
+        expenses.forEach(exp => {
+            if (exp.category === 'needs') spentNeeds += exp.price;
+            if (exp.category === 'wants') spentWants += exp.price;
+            if (exp.category === 'savings') spentSavings += exp.price;
+        });
+
+        let remNeeds = totalNeeds - spentNeeds;
+        let remWants = totalWants - spentWants;
+        let remSavings = totalSavings - spentSavings;
+        let currentBalance = remNeeds + remWants + remSavings;
+
+        // تحديث المبالغ والرموز تلقائياً حسب اختيار العملة
+        document.getElementById('needs-val').innerText = `${remNeeds.toFixed(0)} ${currency}`;
+        document.getElementById('needs-details').innerText = `من أصل ${totalNeeds} ${currency}`;
+
+        document.getElementById('wants-val').innerText = `${remWants.toFixed(0)} ${currency}`;
+        document.getElementById('wants-details').innerText = `من أصل ${totalWants} ${currency}`;
+
+        document.getElementById('savings-val').innerText = `${remSavings.toFixed(0)} ${currency}`;
+        document.getElementById('savings-details').innerText = `من أصل ${totalSavings} ${currency} (الخزنة: ${savedVault} ${currency})`;
+
+        const alertZone = document.getElementById('alert-zone');
+        if (currentBalance <= 0) {
+            alertZone.className = "alert alert-danger";
+            alertZone.innerText = "🚨 تحذير: لقد استهلكت كامل الدخل المتاح!";
+            alertZone.style.display = "block";
+        } else if (currentBalance <= (income * 0.15)) {
+            alertZone.className = "alert alert-warning";
+            alertZone.innerText = `⚠️ تنبيه: ميزانيتك أوشكت على الانتهاء! المتبقي ${currentBalance.toFixed(0)} ${currency} فقط.`;
+            alertZone.style.display = "block";
+        } else {
+            alertZone.style.display = "none";
+        }
+
+        const listDiv = document.getElementById('history-list');
+        listDiv.innerHTML = '';
+        expenses.forEach(exp => {
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'history-item';
+            let catName = exp.category === 'needs' ? 'احتياجات' : exp.category === 'wants' ? 'رغبات' : 'ادخار';
+            let catColor = exp.category === 'needs' ? varColor('--needs-color') : exp.category === 'wants' ? varColor('--wants-color') : varColor('--savings-color');
+            
+            itemDiv.style.borderRightColor = catColor;
+            itemDiv.innerHTML = `<span><b>${exp.name}</b> (${catName})</span> <span>${exp.price} ${currency}</span>`;
+            listDiv.appendChild(itemDiv);
+        });
+    }
+
+    function varColor(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function addExpense() {
+        const nameInput = document.getElementById('item-input');
+        const priceInput = document.getElementById('price-input');
+        
+        const name = nameInput.value.trim();
+        const price = parseFloat(priceInput.value) || 0;
+
+        if (name && price > 0) {
+            const category = classifyItem(name);
+            expenses.push({ name, price, category });
+            
+            nameInput.value = '';
+            priceInput.value = '';
+            updateBudget();
+        }
+    }
+
+    function endMonth() {
+        const income = parseFloat(document.getElementById('income-input').value) || 0;
+        const currency = document.getElementById('currency-select').value;
+        let spent = expenses.reduce((sum, exp) => sum + exp.price, 0);
+        let rem = income - spent;
+        
+        if(rem > 0) {
+            savedVault += rem;
+            alert(`🎉 تم إنهاء الشهر بنجاح! تم ترحيل المتبقي (${rem.toFixed(0)} ${currency}) تلقائياً لخزنة الادخار.`);
+        } else {
+            alert("الشهر انتهى ولم يتبقَ أي مبلغ لترحيله للخزنة.");
+        }
+        
+        expenses = [];
+        updateBudget();
+    }
+
+    updateBudget();
+</script>
+</body>
+</html>
